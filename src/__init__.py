@@ -16,6 +16,9 @@ from .observables import (
     susceptibility,
     field_mean,
     field_variance,
+    local_moment,
+    correlation,
+    orbit_correlation
 )
 
 from .test_helpers import random_int_uniform, random_float_uniform

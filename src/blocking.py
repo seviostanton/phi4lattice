@@ -101,10 +101,10 @@ def make_orbit_map(d, max_r_i):
     K_shape = (2 * max_r_i + 1,)*d
     K_indices = jnp.stack(jnp.indices(K_shape), axis=-1)
     # finds the abs offset from the center of the orbit/K
-    offsets = jnp.abs(K_indices - max_r_i)
+    offsets = K_indices - max_r_i
 
     # sort offsets so we can find uniques
-    sorted_offsets = jnp.sort(offsets, axis=-1)
+    sorted_offsets = jnp.sort(jnp.abs(offsets), axis=-1)
 
     # find unique offsets
     unique_offsets, inverse_arr, multiplicities = jnp.unique(
@@ -114,9 +114,9 @@ def make_orbit_map(d, max_r_i):
         return_counts=True,
     )
     d4_map = inverse_arr.reshape(K_shape)
-    n_unique_orbits = unique_offsets.shape[0]
+    # n_unique_orbits = unique_offsets.shape[0]
     
-    return d4_map, n_unique_orbits, multiplicities
+    return d4_map, unique_offsets, multiplicities, offsets
 
 
 
@@ -138,7 +138,10 @@ def initialize_smoothing_kernel(b=2,
     #   d4_map = (abs(K_indices - max_r_i)).sum(axis=-1)
     #   K = init_vals[d4_map]
 
-    d4_map, n_unique_orbits, multiplicities = make_orbit_map(d, max_r_i)
+    d4_map, unique_offsets, multiplicities, offsets = make_orbit_map(d, max_r_i)
+    n_unique_orbits = unique_offsets.shape[0]
+    # d4_map, n_unique_orbits, multiplicities = make_orbit_map(d, max_r_i)
+    
     # make a random initialization for the non-central orbit values
     init_orbit_vals = jax.random.normal(key,
                                         shape=(n_unique_orbits - 1,))/1000
@@ -165,7 +168,7 @@ def initialize_smoothing_kernel(b=2,
 
     # enforce normalization
     # K = normalize_smoothing_kernel(K, b=b, d=d, eta=eta)
-    return K, K_vals, d4_map, multiplicities
+    return K, K_vals, d4_map, multiplicities, offsets
 
 
 def make_smoothing_kernel(orbit_vals, d4_map, multiplicities, b=2, d=2, eta=1 / 4):
@@ -265,14 +268,19 @@ def get_chi_K2(coarse_obs_dict,
     blocked_obs_means_arr = jnp.array(jax.tree.leaves(blocked_obs_means_dict))
 
     delta_obs_means = blocked_obs_means_arr - coarse_obs_means_arr
-    N_configs = delta_obs_means.shape[1]
+    # N_configs = delta_obs_means.shape[1]
     
     # contraction
-    chi_K2 = jnp.einsum("a,ab,b->",
-                        delta_obs_means,
-                        jnp.linalg.inv(C_ab),
-                        delta_obs_means)
-    return chi_K2/N_configs, (C_ab, delta_obs_means)
+    # chi_K2 = jnp.einsum("a,ab,b->",
+    #                     delta_obs_means,
+    #                     jnp.linalg.inv(C_ab),
+    #                     delta_obs_means
+    #                     )
+    chi_K2 = jnp.dot(
+        delta_obs_means,
+        jnp.linalg.solve(C_ab, delta_obs_means)
+        )
+    return chi_K2, (C_ab, delta_obs_means)
 
 
 def apply_smoothing_kernel(phi: jnp.ndarray,
@@ -471,9 +479,13 @@ def optimize_kernel(lat_coarse,
                                               axis=0)
     # find coefficients that minimize the loss (chi_K^2)
     #    first require invertible K
-    invertible_mask = jax.vmap(invertible_kernel)(K_history)
+    # invertible_mask = jax.vmap(invertible_kernel)(K_history)
+    invertible_mask = jax.vmap(
+        lambda K: invertible_kernel(K, lat_fine.geom.lat_shape)
+    )(K_history)
     #    then find the minimum loss among invertible kernels
-    best_idx = jnp.argmin(jnp.where(invertible_mask, loss_history, jnp.inf))
+    valid_mask = invertible_mask & jnp.isfinite(loss_history)
+    best_idx = jnp.argmin(jnp.where(valid_mask, loss_history, jnp.inf))
     if not invertible_mask[best_idx]:
         # invertible_mask[best_idx] gives False if no invertible kernel was found
         raise ValueError("No invertible kernel found")
@@ -513,11 +525,33 @@ def optimize_kernel(lat_coarse,
     return optimized_K_dict
 
 
-def invertible_kernel(K,
-                      threshold=1e-8) :
-    # I think invertible K has a non-zero determinant
-    #    as long as it is square
-    return jnp.linalg.det(K) > threshold
+# def invertible_kernel(K,
+#                       threshold=1e-8) :
+#     # I think invertible K has a non-zero determinant
+#     #    as long as it is square
+#     return jnp.linalg.det(K) > threshold
+def invertible_kernel(K, spatial_shape, threshold=1e-8):
+    """convolution operator is invertible if its Fourier transform has no zero entries.
+
+    Args:
+        K (jnp.ndarray): The smoothing kernel.
+        spatial_shape (tuple): The shape of the spatial dimensions of the lattice.
+        threshold (float): The threshold for considering a Fourier component non-zero.
+
+    Returns:
+        bool: True if the kernel is invertible, False otherwise.
+    """
+    pad_width = tuple(
+        (n//2 - k//2, n-k-(n//2-k//2))
+        for n, k in zip(spatial_shape, K.shape)
+    )
+
+    K_padded = jnp.pad(K, pad_width)
+    K_padded = jnp.fft.ifftshift(K_padded)
+    K_p = jnp.fft.fftn(K_padded)
+
+    return jnp.all(jnp.abs(K_p) > threshold)
 
 
 # def get_best():
+
