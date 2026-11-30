@@ -115,10 +115,8 @@ def make_orbit_map(d, max_r_i):
     )
     d4_map = inverse_arr.reshape(K_shape)
     # n_unique_orbits = unique_offsets.shape[0]
-    
+
     return d4_map, unique_offsets, multiplicities, offsets
-
-
 
 
 def initialize_smoothing_kernel(b=2,
@@ -141,17 +139,16 @@ def initialize_smoothing_kernel(b=2,
     d4_map, unique_offsets, multiplicities, offsets = make_orbit_map(d, max_r_i)
     n_unique_orbits = unique_offsets.shape[0]
     # d4_map, n_unique_orbits, multiplicities = make_orbit_map(d, max_r_i)
-    
+
     # make a random initialization for the non-central orbit values
     init_orbit_vals = jax.random.normal(key,
                                         shape=(n_unique_orbits - 1,))/1000
     # K_0 = 0. # central orbit value
     # init_vals = jnp.concatenate([jnp.array([K_0]), init_theta])
-    
 
     K, K_vals = make_smoothing_kernel(init_orbit_vals,
-                                     d4_map, multiplicities,
-                                     b=b, d=d, eta=eta)
+                                      d4_map, multiplicities,
+                                      b=b, d=d, eta=eta)
 
     # ex) offset_range=3 -> K_shape=(7, 7) like paper
 
@@ -269,7 +266,7 @@ def get_chi_K2(coarse_obs_dict,
 
     delta_obs_means = blocked_obs_means_arr - coarse_obs_means_arr
     # N_configs = delta_obs_means.shape[1]
-    
+
     # contraction
     # chi_K2 = jnp.einsum("a,ab,b->",
     #                     delta_obs_means,
@@ -279,7 +276,7 @@ def get_chi_K2(coarse_obs_dict,
     chi_K2 = jnp.dot(
         delta_obs_means,
         jnp.linalg.solve(C_ab, delta_obs_means)
-        )
+    )
     return chi_K2, (C_ab, delta_obs_means)
 
 
@@ -287,6 +284,18 @@ def apply_smoothing_kernel(phi: jnp.ndarray,
                            K: jnp.ndarray,
                            max_r_i: int,
                            spatial_axes: tuple):
+    """
+    Apply a centered smoothing kernel to a field using FFT convolution.
+    Works for both K and K^-1.
+    Args:
+        phi: Field or batch of fields with shape (L,)*d or (N, (L,)*d).
+        K: Centered smoothing kernel with shape (2*max_r_i+1,)*d.
+        max_r_i: Maximum radius of the kernel in each spatial dimension.
+        spatial_axes: Tuple of spatial axes in the field.
+
+    Returns:
+        Smoothed field with the same shape as phi.
+    """
     # phi could be batched (N, (L,)*d) or just (L,)*d
     if phi.ndim not in (len(spatial_axes), len(spatial_axes) + 1):
         raise ValueError(
@@ -303,10 +312,10 @@ def apply_smoothing_kernel(phi: jnp.ndarray,
 
     # # get padding for K
     # #   conv 2 arr and find diff
-    # #   for spat_shap (32,32) & k_shape (7,7) 
+    # #   for spat_shap (32,32) & k_shape (7,7)
     # #     size_diff = (25,25)
-    # size_diff = jnp.array(spatial_shape) - jnp.array(K.shape) 
-    # # for spat_shap (32,32) & k_shape (7,7) 
+    # size_diff = jnp.array(spatial_shape) - jnp.array(K.shape)
+    # # for spat_shap (32,32) & k_shape (7,7)
     # #   pad_width = array([[0, 25], [0, 25]])
     # pad_width = jnp.stack([jnp.zeros(d, dtype=int),size_diff],
     #                       axis=1)
@@ -329,7 +338,7 @@ def apply_smoothing_kernel(phi: jnp.ndarray,
     # convolution becomes elementwise multiplication in Fourier space
     #  K(r) = sum_p K(p) exp(i r.p)  & K(-r) = K(r)
     #  phi(x+r) = sum_p phi(p) exp(i(x+r).p)
-    #  psi(x) = sum_r K(r) phi(x+r) 
+    #  psi(x) = sum_r K(r) phi(x+r)
     #         = sum_r K(r) [sum_p phi(p) exp(i(x+r).p)]
     #         = sum_p phi(p) exp(i x.p) [sum_r K(r) exp(i r.p)]
     #         = sum_p phi(p) exp(i x.p) K(-p)
@@ -363,12 +372,14 @@ def decimate(psi,
     phi_blocked = psi[(...,) + (slice(None, None, b),) * d]
     return phi_blocked
 
+
 def get_obs_dict(phi_x, measure_fns_dict):
     obs_dict = {}
     # compute observables
     for name, fn in measure_fns_dict.items():
         obs_dict[name] = fn(phi_x)
     return obs_dict
+
 
 def optimize_kernel(lat_coarse,
                     # coarse_obs_dict,
@@ -402,8 +413,6 @@ def optimize_kernel(lat_coarse,
     #                        b=b
     #                        )
 
-
-
     # blocked_obs_dict = get_obs_dict(phi_blocked)
     coarse_obs_dict = get_obs_dict(lat_coarse.phi_x, measure_fns_dict)
 
@@ -416,10 +425,10 @@ def optimize_kernel(lat_coarse,
         # optimized_K_dict["K_vals"] = K_vals
         # orbit_vals = K_vals[1:]
         K, K_vals = make_smoothing_kernel(orbit_vals,
-                                         d4_map,
-                                         multiplicities,
-                                         b=b,
-                                         d=len(lat_fine.spatial_axes))
+                                          d4_map,
+                                          multiplicities,
+                                          b=b,
+                                          d=len(lat_fine.spatial_axes))
         # optimized_K_dict["K"] = K
 
         psi = apply_smoothing_kernel(lat_fine.phi_x,
@@ -437,7 +446,7 @@ def optimize_kernel(lat_coarse,
         # optimized_K_dict["blocked_obs_dict"] = blocked_obs_dict
 
         chi_K2, (C_ab, delta_obs) = get_chi_K2(coarse_obs_dict,
-                            blocked_obs_dict)
+                                               blocked_obs_dict)
         # optimized_K_dict["chi_K2(loss)"] = chi_K2
         return chi_K2, (C_ab, delta_obs)
 
@@ -450,12 +459,12 @@ def optimize_kernel(lat_coarse,
                        loss_history, C_ab_history, delta_obs_means_history
                        ) = jax.lax.scan(grad_descent,
                                         K_vals[1:],
-                                        xs = None,
+                                        xs=None,
                                         length=epochs)
-    
+
     # evaluate final updated coefficients
     orbit_vals_history = jnp.concatenate([orbit_vals_history, final_orbit_vals[None, :]],
-                                     axis=0)
+                                         axis=0)
     K_history, K_vals_history = jax.vmap(
         lambda orbit_vals: make_smoothing_kernel(
             orbit_vals,
@@ -463,17 +472,17 @@ def optimize_kernel(lat_coarse,
             multiplicities,
             b=b,
             d=len(lat_fine.spatial_axes)
-            )
-            )(orbit_vals_history)
+        )
+    )(orbit_vals_history)
 
     # Evaluate the loss and covariance at the final updated parameters
     final_loss, (final_C_ab, final_delta_obs_means) = loss_fn(final_orbit_vals)
     loss_history = jnp.concatenate([loss_history,
                                     final_loss[None]],
-                                    axis=0)
+                                   axis=0)
     C_ab_history = jnp.concatenate([C_ab_history,
                                     final_C_ab[None, ...]],
-                                    axis=0)
+                                   axis=0)
     delta_obs_means_history = jnp.concatenate([delta_obs_means_history,
                                               final_delta_obs_means[None, ...]],
                                               axis=0)
@@ -489,28 +498,27 @@ def optimize_kernel(lat_coarse,
     if not invertible_mask[best_idx]:
         # invertible_mask[best_idx] gives False if no invertible kernel was found
         raise ValueError("No invertible kernel found")
-    
+
     best_orbit_vals = orbit_vals_history[best_idx]
     optimized_K_dict["best_orbit_vals"] = best_orbit_vals
 
     # best kernel
     best_K, best_K_vals = make_smoothing_kernel(best_orbit_vals,
-                                  d4_map,
-                                  multiplicities,
-                                  b=b,
-                                  d=len(lat_fine.spatial_axes))
-    
+                                                d4_map,
+                                                multiplicities,
+                                                b=b,
+                                                d=len(lat_fine.spatial_axes))
+
     optimized_K_dict["best_K"] = best_K
     optimized_K_dict["best_K_vals"] = best_K_vals
 
-    
     best_psi_blocked = apply_smoothing_kernel(lat_fine.phi_x,
-                                                   best_K,
-                                                   max_r_i,
-                                                   lat_fine.spatial_axes)
+                                              best_K,
+                                              max_r_i,
+                                              lat_fine.spatial_axes)
     best_phi_blocked = decimate(best_psi_blocked,
-                                     d=len(lat_fine.spatial_axes),
-                                     b=b)
+                                d=len(lat_fine.spatial_axes),
+                                b=b)
     # optimized_K_dict["optimized_K"] = best_K
     optimized_K_dict["optimized_psi_blocked"] = best_psi_blocked
     optimized_K_dict["optimized_phi_blocked"] = best_phi_blocked
@@ -541,6 +549,20 @@ def invertible_kernel(K, spatial_shape, threshold=1e-8):
     Returns:
         bool: True if the kernel is invertible, False otherwise.
     """
+    # pad_width = tuple(
+    #     (n//2 - k//2, n-k-(n//2-k//2))
+    #     for n, k in zip(spatial_shape, K.shape)
+    # )
+
+    # K_padded = jnp.pad(K, pad_width)
+    # K_padded = jnp.fft.ifftshift(K_padded)
+    # K_p = jnp.fft.fftn(K_padded)
+    K_p = fft_kernel(K, spatial_shape, threshold)
+
+    return jnp.all(jnp.abs(K_p) > threshold)
+
+
+def fft_kernel(K, spatial_shape, threshold=1e-8):
     pad_width = tuple(
         (n//2 - k//2, n-k-(n//2-k//2))
         for n, k in zip(spatial_shape, K.shape)
@@ -549,9 +571,21 @@ def invertible_kernel(K, spatial_shape, threshold=1e-8):
     K_padded = jnp.pad(K, pad_width)
     K_padded = jnp.fft.ifftshift(K_padded)
     K_p = jnp.fft.fftn(K_padded)
+    return K_p
 
-    return jnp.all(jnp.abs(K_p) > threshold)
 
-
+def invert_kernel(K, spatial_shape, threshold=1e-8):
+    K_p = fft_kernel(K, spatial_shape, threshold)
+    K_inv_p = 1 / K_p
+    K_inv = jnp.fft.ifftn(K_inv_p)
+    K_inv = jnp.fft.fftshift(K_inv)  # shift the zero frequency component to the center
+    return K_inv
 # def get_best():
 
+
+def sublattice_offsets(b, d):
+    sublattice_offsets = jnp.stack(
+        jnp.indices((b,) * d),
+        axis=-1,
+    ).reshape(-1, d)
+    return sublattice_offsets

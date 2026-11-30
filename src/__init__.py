@@ -35,8 +35,10 @@ from .blocking import (
     get_chi_K2,
     decimate,
     optimize_kernel,
-    invertible_kernel
-    )
+    invertible_kernel,
+    fft_kernel,
+    invert_kernel
+)
 
 from .autocorrelation import (
     autocovariance,

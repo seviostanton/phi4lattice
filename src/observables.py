@@ -69,8 +69,10 @@ def field_variance(phi_x, spatial_axes, volume=None):
     variance = mean2 - mean ** 2
     return variance
 
+
 def local_moment(phi_x, power, spatial_axes):
     return jnp.mean(phi_x**power, axis=spatial_axes)
+
 
 def correlation(phi_x, separation, spatial_axes):
     """
@@ -93,6 +95,7 @@ def correlation(phi_x, separation, spatial_axes):
 #     )(offsets)
 
 #     return correlations.mean(axis=0)
+
 
 def orbit_correlation(separation, d4_map, offsets, spatial_axes, scale=1):
     """Constructs a symmetry-averaged two-point correlator."""
