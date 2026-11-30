@@ -5,6 +5,7 @@ import jax.numpy as jnp
 from .lattice import Phi4Lattice
 from .params import HMCConfig, LatticeGeometry
 
+
 def upscale(
     params,
     phi_c,
@@ -69,7 +70,7 @@ def rethermalize(phi_f_tilde,
         seed=key,
         randomize_keys=False,
         measure_fns_dict=measure_fns_dict
-        )
+    )
 
 
 def cascade_upscale(
