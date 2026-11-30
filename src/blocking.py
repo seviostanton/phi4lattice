@@ -587,8 +587,9 @@ def sublattice_offsets(b, d):
     sublattice_offsets = jnp.stack(
         jnp.indices((b,) * d),
         axis=-1,
-        ).reshape(-1, d)
+    ).reshape(-1, d)
     return sublattice_offsets
+
 
 def split_lattice(psi, b, d, coarse_shape):
     """
