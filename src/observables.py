@@ -68,3 +68,47 @@ def field_variance(phi_x, spatial_axes, volume=None):
     mean2 = (phi_x ** 2).mean(axis=spatial_axes)
     variance = mean2 - mean ** 2
     return variance
+
+
+def local_moment(phi_x, power, spatial_axes):
+    return jnp.mean(phi_x**power, axis=spatial_axes)
+
+
+def correlation(phi_x, separation, spatial_axes):
+    """
+    Returns the correlation function of phi_x at a given separation.
+    separation: int or tuple of ints, specifying the shift along each spatial axis.
+    example: separation=1 shifts the field by one lattice spacing along each spatial axis.
+    separation=(1, 0, 0) shifts the field by one lattice spacing along the first spatial axis.
+    """
+    return jnp.mean(
+        phi_x * jnp.roll(phi_x,
+                         shift=separation,
+                         axis=spatial_axes),
+        axis=spatial_axes
+    )
+
+# def orbit_correlation(phi_x, offsets, spatial_axes):
+#     """Returns the symmetry-averaged two-point correlation function."""
+#     correlations = jax.vmap(
+#         lambda separation: correlation(phi_x, separation, spatial_axes)
+#     )(offsets)
+
+#     return correlations.mean(axis=0)
+
+
+def orbit_correlation(separation, d4_map, offsets, spatial_axes, scale=1):
+    """Constructs a symmetry-averaged two-point correlator."""
+
+    center = jnp.asarray(d4_map.shape) // 2
+    orbit_id = d4_map[tuple(center + jnp.asarray(separation))]
+    orbit_offsets = offsets[d4_map == orbit_id]
+
+    def measure(phi_x):
+        correlations = jax.vmap(
+            lambda r: correlation(phi_x, r, spatial_axes)
+        )(orbit_offsets)
+
+        return scale * correlations.mean(axis=0)
+
+    return measure
