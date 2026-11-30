@@ -30,7 +30,7 @@ def upscale(
     psi_f_tilde = blocking.merge_lattice(
         sublattices,
         b=b,
-        d=D
+        D=D
     )
 
     # obtain the inverse smoothing kernel
