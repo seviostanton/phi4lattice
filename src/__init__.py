@@ -18,10 +18,13 @@ from .observables import (
     field_variance,
     local_moment,
     correlation,
-    orbit_correlation
+    orbit_correlation,
 )
 
-from .test_helpers import random_int_uniform, random_float_uniform
+from .test_helpers import (
+    random_int_uniform,
+    random_float_uniform,
+)
 
 from .blocking import (
     decimate_2d_paper,
@@ -37,7 +40,10 @@ from .blocking import (
     optimize_kernel,
     invertible_kernel,
     fft_kernel,
-    invert_kernel
+    invert_kernel,
+    sublattice_offsets,
+    split_lattice,
+    merge_lattice,
 )
 
 from .autocorrelation import (
@@ -46,5 +52,28 @@ from .autocorrelation import (
     obs_derivative,
     autocorrelation_time,
     sokal_window,
-    luscher_window
+    luscher_window,
+)
+
+from .normalizing_flow import (
+    CNN_Conditioner,
+    Coupling,
+    SectorFlow,
+    ConditionalFlow,
+    checkerboard_mask,
+    split_dataset,
+    initialize_state,
+    nll_loss,
+    train_step,
+    evaluate,
+    train,
+    save_checkpoint,
+    load_checkpoint,
+    generate_sublattices,
+)
+
+from .upscaling import (
+    upscale,
+    rethermalize,
+    cascade_upscale,
 )

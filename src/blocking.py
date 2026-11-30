@@ -282,7 +282,7 @@ def get_chi_K2(coarse_obs_dict,
 
 def apply_smoothing_kernel(phi: jnp.ndarray,
                            K: jnp.ndarray,
-                           max_r_i: int,
+                           #    max_r_i: int,
                            spatial_axes: tuple):
     """
     Apply a centered smoothing kernel to a field using FFT convolution.
@@ -433,7 +433,7 @@ def optimize_kernel(lat_coarse,
 
         psi = apply_smoothing_kernel(lat_fine.phi_x,
                                      K,
-                                     max_r_i,
+                                     #  max_r_i,
                                      lat_fine.spatial_axes)
         # optimized_K_dict["psi"] = psi
 
@@ -514,7 +514,7 @@ def optimize_kernel(lat_coarse,
 
     best_psi_blocked = apply_smoothing_kernel(lat_fine.phi_x,
                                               best_K,
-                                              max_r_i,
+                                              #   max_r_i,
                                               lat_fine.spatial_axes)
     best_phi_blocked = decimate(best_psi_blocked,
                                 d=len(lat_fine.spatial_axes),
@@ -574,9 +574,13 @@ def fft_kernel(K, spatial_shape, threshold=1e-8):
     return K_p
 
 
-def invert_kernel(K, spatial_shape, threshold=1e-8):
+def invert_kernel(K, spatial_shape, threshold=1e-8, p_space=False):
     K_p = fft_kernel(K, spatial_shape, threshold)
     K_inv_p = 1 / K_p
+
+    if p_space:
+        return K_inv_p
+
     K_inv = jnp.fft.ifftn(K_inv_p)
     K_inv = jnp.fft.fftshift(K_inv)  # shift the zero frequency component to the center
     return K_inv
@@ -601,7 +605,7 @@ def split_lattice(psi, b, d, coarse_shape):
         d (int): The number of spatial dimensions.
 
     Returns:
-        jnp.ndarray: The sublattice configurations, with shape (b^d, batch_size, *coarse_shape).
+        jnp.ndarray: The sublattice configurations, with shape (batch_size, b^d, *coarse_shape).
     """
     # spatial_shape = psi.shape[-d:]
     # coarse_shape = tuple(L // b for L in spatial_shape)
@@ -613,4 +617,34 @@ def split_lattice(psi, b, d, coarse_shape):
         indices = coords + offset.reshape((d,) + (1,) * d)
         return psi[(..., *indices)]
 
-    return jax.vmap(extract)(offsets)
+    sublattices = jax.vmap(extract, out_axes=1)(offsets)
+    return sublattices
+
+
+def merge_lattice(sublattices, b, d):
+
+    n_configs = sublattices.shape[0]
+    coarse_shape = sublattices.shape[2:]
+
+    # expand the sector index into individual offset indices
+    psi = sublattices.reshape(
+        (n_configs,) + (b,) * d + coarse_shape
+    )
+
+    # interleave coarse coordinate and offset axes
+    axes = (0,) + tuple(
+        axis
+        for i in range(d)
+        for axis in (d + 1 + i, 1 + i)
+    )
+
+    psi = jnp.transpose(psi, axes)
+
+    # combine each coarse coordinate with its corresponding offset
+    fine_shape = tuple(b * L for L in coarse_shape)
+
+    psi = psi.reshape(
+        (n_configs,) + fine_shape
+    )
+
+    return psi
