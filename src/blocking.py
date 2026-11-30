@@ -589,3 +589,28 @@ def sublattice_offsets(b, d):
         axis=-1,
     ).reshape(-1, d)
     return sublattice_offsets
+
+
+def split_lattice(psi, b, d, coarse_shape):
+    """
+    split smoothed lattice into b^d sublattices.
+
+    Args:
+        psi (jnp.ndarray): The lattice configuration.
+        b (int): The block size for each spatial dimension.
+        d (int): The number of spatial dimensions.
+
+    Returns:
+        jnp.ndarray: The sublattice configurations, with shape (b^d, batch_size, *coarse_shape).
+    """
+    # spatial_shape = psi.shape[-d:]
+    # coarse_shape = tuple(L // b for L in spatial_shape)
+
+    offsets = sublattice_offsets(b=b, d=d)
+    coords = b * jnp.indices(coarse_shape)
+
+    def extract(offset):
+        indices = coords + offset.reshape((d,) + (1,) * d)
+        return psi[(..., *indices)]
+
+    return jax.vmap(extract)(offsets)
