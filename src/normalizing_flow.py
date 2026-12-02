@@ -70,7 +70,7 @@ class CNN_Conditioner(nn.Module):
             #    F(z, phi) = d <-> F(-z, -phi) = -d
             #    i.e., if we have a fine field and flip its sign,
             #    all of the detailed subfields flip sign as well
-            # and because the action has Z_2 symmetry, 
+            # and because the action has Z_2 symmetry,
             # the probability distribution is symmetric under sign flip
             # meaning a field phi is equally likely as -phi
             # and tanh has both of these properties
