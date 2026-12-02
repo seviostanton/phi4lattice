@@ -65,7 +65,15 @@ class CNN_Conditioner(nn.Module):
                 padding=self.padding
             )(A)
 
-            # tanh has Z_2 symmetry that matches phi4 symmetry
+            # tanh is an odd function, so it preserves the sign flip symmetry
+            # of the conditoner/transformation we seek
+            #    F(z, phi) = d <-> F(-z, -phi) = -d
+            #    i.e., if we have a fine field and flip its sign,
+            #    all of the detailed subfields flip sign as well
+            # and because the action has Z_2 symmetry, 
+            # the probability distribution is symmetric under sign flip
+            # meaning a field phi is equally likely as -phi
+            # and tanh has both of these properties
             A = nn.tanh(Z)
 
         Z = self.conv_cls(
@@ -115,7 +123,7 @@ class Coupling(nn.Module):
 
         # pass the stacked input through the conditioner to get the transformation parameters
         Z = self.conditioner(A)
-        Z_neg = self.conditioner(-A)  # will need for Z2 symmetry
+        Z_neg = self.conditioner(-A)  # will need for sign flip enforcement
 
         if self.bijector_type == "affine":
             # conditioner gives 2 output channels: scale (exp(s)) and translation (t)
