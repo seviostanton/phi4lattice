@@ -1,1 +1,183 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Introduction | Lattice field upscaling</title><link rel="stylesheet" href="style.css"></head><body><header><div class="eyebrow">CSCI 5122 · Fall 2026 · University of Colorado Boulder</div><h1>Renormalization-guided lattice field upscaling</h1><p>Sevio Stanton · Conditional normalizing flows</p></header><nav aria-label="Project sections"><div><a href="index.html" aria-current="page">Introduction</a><a href="data.html">Data and Prep</a><a href="analysis.html">Analysis</a><a href="results.html">Results</a><a href="conclusion.html">Conclusion</a></div></nav><main><div class="tag">Project report</div><h2>Introduction</h2><p class="lede">Can we make large-scale physics simulations less expensive without sacrificing the physical information they contain?</p><p>Physicists use computer simulations to study systems whose behavior is too complicated to predict directly. A field is a quantity that can take a value at every point in space, and a grid gives a computer a finite set of points to work with. A single arrangement of values is one possible state of the system. Scientists need many such states to understand the typical behavior of the system rather than a single snapshot. The physical laws determine which arrangements are more common, but obtaining representative arrangements can take substantial computing time. A larger grid can provide access to patterns that span longer distances, while also making the simulation more expensive. In two dimensions, doubling the number of points along each edge quadruples the total number of grid points. Reducing this computational burden could make larger and more demanding studies possible.</p><figure><img src="assets/grid-size.svg" alt="Doubling the width of a square grid increases the number of values by a factor of four. Schematic illustration."><figcaption>Doubling the width of a square grid increases the number of values by a factor of four. Schematic illustration.</figcaption></figure><h3>Why larger simulations matter</h3><p>Patterns in physical systems often depend on interactions between neighboring locations. Those interactions can produce structures that extend well beyond any individual grid point. Understanding such structures matters in studies of phase changes and collective behavior. Smaller simulations are easier to perform, but they cannot capture all of the patterns that may appear in larger systems. Conversely, a larger grid is only useful if its values follow the correct physical laws. The challenge is therefore not simply to produce a larger picture. It is to obtain larger systems that preserve the statistical properties of the physical process being studied. This project investigates the first step toward that broader goal in a simplified field theory.</p><figure><img src="assets/published-cascade.png" alt="Published example of increasing lattice size in successive stages. Source: Hasenfratz, Neil, Parato &amp;amp; Schwartz (2026), arXiv:2608.28581, Fig. 1. This figure is from the motivating study, not a result of this project."><figcaption>Published example of increasing lattice size in successive stages. Source: Hasenfratz, Neil, Parato &amp; Schwartz (2026), arXiv:2608.28581, Fig. 1. This figure is from the motivating study, not a result of this project.</figcaption></figure><p class="small">Background: <a href="https://arxiv.org/abs/2608.28581">Renormalization-guided cascade upscaling for lattice field generation</a> and <a href="https://arxiv.org/abs/2608.28580">Renormalization-guided inverse blocking for lattice field generation: construction and validation</a>.</p></main><footer>Sevio Stanton · CSCI 5122 · <a href="https://github.com/seviostanton/phi4lattice/tree/normalizing_flow">Code repository</a> · <a href="https://github.com/seviostanton/phi4lattice/blob/normalizing_flow/notebooks/block_and_upscale.ipynb">Project notebook</a></footer></body></html>
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>Introduction | Lattice field upscaling</title>
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <header>
+        <div class="eyebrow">
+            CSCI 5122 · Fall 2026 · University of Colorado Boulder
+        </div>
+
+        <h1>Renormalization-guided lattice field upscaling</h1>
+
+        <p>Sevio Stanton · Conditional normalizing flows</p>
+    </header>
+
+    <nav aria-label="Project sections">
+        <div>
+            <a href="index.html" aria-current="page">Introduction</a>
+            <a href="data.html">Data and Prep</a>
+            <a href="analysis.html">Analysis</a>
+            <a href="results.html">Results</a>
+            <a href="conclusion.html">Conclusion</a>
+        </div>
+    </nav>
+
+    <main>
+
+        <div class="tag">Project report</div>
+
+        <h2>Introduction</h2>
+
+        <p class="lede">
+            Can we make large-scale physics simulations less
+            expensive without sacrificing the physical information
+            they contain?
+        </p>
+
+
+        <!-- ============================================ -->
+        <!-- Background and motivation                    -->
+        <!-- ============================================ -->
+
+        <p>
+            Physicists use computer simulations to study systems
+            whose behavior is too complicated to predict directly.
+            A field is a quantity that can take a value at every
+            point in space, and a grid gives a computer a finite
+            set of points to work with.
+            A single arrangement of values is one possible state
+            of the system.
+            Scientists need many such states to understand the
+            typical behavior of the system rather than a single
+            snapshot.
+            The physical laws determine which arrangements are
+            more common, but obtaining representative arrangements
+            can take substantial computing time.
+            A larger grid can provide access to patterns that
+            span longer distances, while also making the
+            simulation more expensive.
+            In two dimensions, doubling the number of points
+            along each edge quadruples the total number of
+            grid points.
+            Reducing this computational burden could make larger
+            and more demanding studies possible.
+        </p>
+
+
+        <!-- ============================================ -->
+        <!-- Lattice size illustration                    -->
+        <!-- ============================================ -->
+
+        <figure>
+            <img
+                src="assets/grid-size.svg"
+                alt="Doubling the width of a square grid increases the number of values by a factor of four. Schematic illustration."
+            >
+
+            <figcaption>
+                Doubling the width of a square grid increases
+                the number of values by a factor of four.
+                Schematic illustration.
+            </figcaption>
+        </figure>
+
+
+        <!-- ============================================ -->
+        <!-- Scientific significance                      -->
+        <!-- ============================================ -->
+
+        <h3>Why larger simulations matter</h3>
+
+        <p>
+            Patterns in physical systems often depend on
+            interactions between neighboring locations.
+            Those interactions can produce structures that
+            extend well beyond any individual grid point.
+            Understanding such structures matters in studies
+            of phase changes and collective behavior.
+            Smaller simulations are easier to perform, but
+            they cannot capture all of the patterns that may
+            appear in larger systems.
+            Conversely, a larger grid is only useful if its
+            values follow the correct physical laws.
+            The challenge is therefore not simply to produce
+            a larger picture.
+            It is to obtain larger systems that preserve the
+            statistical properties of the physical process
+            being studied.
+            This project investigates the first step toward
+            that broader goal in a simplified field theory.
+        </p>
+
+
+        <!-- ============================================ -->
+        <!-- Motivating research                          -->
+        <!-- ============================================ -->
+
+        <figure>
+            <img
+                src="assets/published-cascade.png"
+                alt="Published example of increasing lattice size in successive stages. Source: Hasenfratz, Neil, Parato &amp; Schwartz (2026), arXiv:2608.28581, Fig. 1. This figure is from the motivating study, not a result of this project."
+            >
+
+            <figcaption>
+                Published example of increasing lattice size
+                in successive stages.
+                Source: Hasenfratz, Neil, Parato &amp; Schwartz
+                (2026), arXiv:2608.28581, Fig. 1.
+                This figure is from the motivating study,
+                not a result of this project.
+            </figcaption>
+        </figure>
+
+
+        <!-- ============================================ -->
+        <!-- References                                   -->
+        <!-- ============================================ -->
+
+        <p class="small">
+            Background:
+
+            <a href="https://arxiv.org/abs/2608.28581">
+                Renormalization-guided cascade upscaling
+                for lattice field generation
+            </a>
+
+            and
+
+            <a href="https://arxiv.org/abs/2608.28580">
+                Renormalization-guided inverse blocking for
+                lattice field generation: construction and
+                validation
+            </a>.
+        </p>
+
+    </main>
+
+    <footer>
+        Sevio Stanton · CSCI 5122 ·
+
+        <a href="https://github.com/seviostanton/phi4lattice/tree/normalizing_flow">
+            Code repository
+        </a>
+
+        ·
+
+        <a href="https://github.com/seviostanton/phi4lattice/blob/normalizing_flow/notebooks/block_and_upscale.ipynb">
+            Project notebook
+        </a>
+    </footer>
+
+</body>
+
+</html>

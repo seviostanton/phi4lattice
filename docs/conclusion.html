@@ -1,1 +1,171 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Conclusion | Lattice field upscaling</title><link rel="stylesheet" href="style.css"></head><body><header><div class="eyebrow">CSCI 5122 · Fall 2026 · University of Colorado Boulder</div><h1>Renormalization-guided lattice field upscaling</h1><p>Sevio Stanton · Conditional normalizing flows</p></header><nav aria-label="Project sections"><div><a href="index.html">Introduction</a><a href="data.html">Data and Prep</a><a href="analysis.html">Analysis</a><a href="results.html">Results</a><a href="conclusion.html" aria-current="page">Conclusion</a></div></nav><main><div class="tag">Project report</div><h2>Conclusion</h2><p class="lede">The results suggest that smaller simulated systems can provide useful starting information for larger ones, but the fine details still need improvement.</p><p>This project explored whether a computer could use information from a smaller simulated physical system to build a larger one. The results show that the larger systems recover several important patterns of the original physical process. In particular, the comparisons that describe how values at different locations are related are relatively close to the reference simulations. However, the new systems produce unusually large values more often than the reference systems do. That means their overall appearance and patterns can be promising without every aspect of their behavior being correct. A convincing simulation must reproduce both the common patterns and the less common but important fluctuations. The results therefore demonstrate a useful first step, not a replacement for conventional simulations. Further improvement and testing are necessary before the approach can be trusted for more demanding scientific studies.</p><figure><img src="assets/paired-upscale.png" alt="A small representation (left) can be used to create a new, larger system (center) that shares large-scale patterns with a reference system (right). The new arrangement is not an exact copy."><figcaption>A small representation (left) can be used to create a new, larger system (center) that shares large-scale patterns with a reference system (right). The new arrangement is not an exact copy.</figcaption></figure><h3>Where this work goes next</h3><p>The next stage is to refine the generated systems using the original physics simulation. This would help address discrepancies in the values produced by the current approach. A second stage is to repeat the enlargement process to create progressively larger systems. The quality of the resulting systems must be assessed at every stage rather than assumed from a single enlargement. It will also be necessary to measure how much computing time the full process requires. A faster enlargement step alone does not guarantee that the complete process saves time. If the larger systems can be corrected efficiently, the approach may make expensive physics calculations more practical. The broader significance is the possibility of using known physical relationships to guide learning while retaining the ability to verify the final results.</p><div class="panel"><div class="flow"><div class="step">Smaller system</div><span class="arrow">→</span><div class="step">Larger system<br><span class="small">Demonstrated</span></div><span class="arrow">→</span><div class="step">Refine &amp; repeat<br><span class="small">Future work</span></div></div></div></main><footer>Sevio Stanton · CSCI 5122 · <a href="https://github.com/seviostanton/phi4lattice/tree/normalizing_flow">Code repository</a> · <a href="https://github.com/seviostanton/phi4lattice/blob/normalizing_flow/notebooks/block_and_upscale.ipynb">Project notebook</a></footer></body></html>
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>Conclusion | Lattice field upscaling</title>
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <header>
+        <div class="eyebrow">
+            CSCI 5122 · Fall 2026 · University of Colorado Boulder
+        </div>
+
+        <h1>Renormalization-guided lattice field upscaling</h1>
+
+        <p>Sevio Stanton · Conditional normalizing flows</p>
+    </header>
+
+    <nav aria-label="Project sections">
+        <div>
+            <a href="index.html">Introduction</a>
+            <a href="data.html">Data and Prep</a>
+            <a href="analysis.html">Analysis</a>
+            <a href="results.html">Results</a>
+            <a href="conclusion.html" aria-current="page">Conclusion</a>
+        </div>
+    </nav>
+
+    <main>
+
+        <div class="tag">Project report</div>
+
+        <h2>Conclusion</h2>
+
+        <p class="lede">
+            The results suggest that smaller simulated systems can
+            provide useful starting information for larger ones,
+            but the fine details still need improvement.
+        </p>
+
+        <!-- ============================================ -->
+        <!-- Summary of findings                          -->
+        <!-- ============================================ -->
+
+        <p>
+            This project explored whether a computer could use
+            information from a smaller simulated physical system
+            to build a larger one.
+            The results show that the larger systems recover
+            several important patterns of the original physical
+            process.
+            In particular, the comparisons that describe how values
+            at different locations are related are relatively close
+            to the reference simulations.
+            However, the new systems produce unusually large values
+            more often than the reference systems do.
+            That means their overall appearance and patterns can
+            be promising without every aspect of their behavior
+            being correct.
+            A convincing simulation must reproduce both the common
+            patterns and the less common but important fluctuations.
+            The results therefore demonstrate a useful first step,
+            not a replacement for conventional simulations.
+            Further improvement and testing are necessary before
+            the approach can be trusted for more demanding
+            scientific studies.
+        </p>
+
+        <!-- ============================================ -->
+        <!-- Upscaling visualization                      -->
+        <!-- ============================================ -->
+
+        <figure>
+            <img
+                src="assets/paired-upscale.png"
+                alt="A small representation (left) can be used to create a new, larger system (center) that shares large-scale patterns with a reference system (right). The new arrangement is not an exact copy."
+            >
+
+            <figcaption>
+                A small representation (left) can be used to create
+                a new, larger system (center) that shares large-scale
+                patterns with a reference system (right).
+                The new arrangement is not an exact copy.
+            </figcaption>
+        </figure>
+
+        <!-- ============================================ -->
+        <!-- Future research                              -->
+        <!-- ============================================ -->
+
+        <h3>Where this work goes next</h3>
+
+        <p>
+            The next stage is to refine the generated systems
+            using the original physics simulation.
+            This would help address discrepancies in the values
+            produced by the current approach.
+            A second stage is to repeat the enlargement process
+            to create progressively larger systems.
+            The quality of the resulting systems must be assessed
+            at every stage rather than assumed from a single
+            enlargement.
+            It will also be necessary to measure how much computing
+            time the full process requires.
+            A faster enlargement step alone does not guarantee
+            that the complete process saves time.
+            If the larger systems can be corrected efficiently,
+            the approach may make expensive physics calculations
+            more practical.
+            The broader significance is the possibility of using
+            known physical relationships to guide learning while
+            retaining the ability to verify the final results.
+        </p>
+
+        <!-- ============================================ -->
+        <!-- Future research diagram                      -->
+        <!-- ============================================ -->
+
+        <div class="panel">
+
+            <div class="flow">
+
+                <div class="step">
+                    Smaller system
+                </div>
+
+                <span class="arrow">→</span>
+
+                <div class="step">
+                    Larger system
+                    <br>
+                    <span class="small">Demonstrated</span>
+                </div>
+
+                <span class="arrow">→</span>
+
+                <div class="step">
+                    Refine &amp; repeat
+                    <br>
+                    <span class="small">Future work</span>
+                </div>
+
+            </div>
+
+        </div>
+
+    </main>
+
+    <footer>
+        Sevio Stanton · CSCI 5122 ·
+
+        <a href="https://github.com/seviostanton/phi4lattice/tree/normalizing_flow">
+            Code repository
+        </a>
+
+        ·
+
+        <a href="https://github.com/seviostanton/phi4lattice/blob/normalizing_flow/notebooks/block_and_upscale.ipynb">
+            Project notebook
+        </a>
+    </footer>
+
+</body>
+
+</html>
